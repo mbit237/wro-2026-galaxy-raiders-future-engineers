@@ -18,7 +18,7 @@ from obstacles import cw_obstacle_positions, ccw_obstacle_positions
 USE_TELEMETRY = False
 SPEED = 250 
 # PATHS_LIMIT = 16  # full run is 48, 16 per round
-PATHS_LIMIT = 0  # to test parking
+PATHS_LIMIT = 48  # to test parking
 MODE = "obstacle"
 
 def sleep_with_update(dur, debug=False):
@@ -829,16 +829,21 @@ while True:
     obstacle_position = obstacle_positions[(path_idx) % len(obstacle_positions)]
     dir_to_obstacle = dir_to_point(pose, obstacle_position)
     devices["camera_servo"].set_dir(dir_to_obstacle)
-    color = cam.detect_blob() # always have updated image
+    color, blocktype = cam.detect_blob() # always have updated image
     # infinite impulse response filter (running average) or finite impulse response filter (recent average)
-    
+    if blocktype == "modified":
+        if color == "g":
+            color = "r"
+        elif color == "r":
+            color = "g"
+
     if debug:
         next_print += print_period
         print('pose', pose)
         print('dir to obs', dir_to_obstacle, obstacle_position)
         print('color', color)
 
-    if path_changed:
+    if path_changed and path_idx % 4 != 3:
         if color == "r":
             print('path changed r', path_idx)
             paths = red_paths
