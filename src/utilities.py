@@ -10,5 +10,8 @@ def dir_to_point(pose, point):
         angle -= 360
     return angle
 
+def dist_to_point(pose, point):
+    return math.sqrt((point[1] - pose[1])**2 + (point[0] - pose[0])**2)
+
 def dot(v1, v2):
     return v1[0] * v2[0] + v1[1] * v2[1]
