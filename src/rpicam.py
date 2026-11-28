@@ -6,7 +6,7 @@ import numpy as np
 G_MIN_H = 44
 G_MAX_H = 75
 
-G_MIN_S = 70
+G_MIN_S = 50
 G_MAX_S = 255
 
 G_MIN_V = 41
@@ -52,7 +52,7 @@ class Rpicam:
     def detect_blob(self):
         frame = picam2.capture_array("main")
         if frame is None:
-            return None, None, None
+            return None, None
 
         orig_frame = frame.copy()
         # orig_frame = frame
@@ -82,7 +82,7 @@ class Rpicam:
 
         largest_keypoint = None
         if g_largest_keypoint is None and r_largest_keypoint is None:
-            return None, None, None
+            return None, None
         elif g_largest_keypoint is None:
             colour = "r"
             largest_keypoint = r_largest_keypoint
@@ -97,10 +97,9 @@ class Rpicam:
                 colour = "r"
                 largest_keypoint = r_largest_keypoint
 
-        block_type, height = self.identify_block_type(colour, orig_frame, largest_keypoint.pt, largest_keypoint.size)
+        block_type = self.identify_block_type(colour, orig_frame, largest_keypoint.pt, largest_keypoint.size)
 
-        return colour, block_type, height
-
+        return colour, block_type
 
     def find_largest_contour(self, mask, min_area):
         contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
@@ -111,7 +110,7 @@ class Rpicam:
         # coords of centre (x, y)
         # size - diameter
         if colour is None:
-            return None, None
+            return None
 
         frame = cv2.GaussianBlur(frame, (5,5), 0) # Gaussian Blur
         frame = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV) # BGR -> HSV
@@ -140,7 +139,7 @@ class Rpicam:
         sliced_frame = frame[0:-1, x-radius:x+radius]
 
         if len(sliced_frame) == 0 or len(sliced_frame[0]) == 0:
-            return None, None
+            return None
 
         mask = None
         if colour == "g":
@@ -153,7 +152,7 @@ class Rpicam:
 
         contour = self.find_largest_contour(mask, 500)
         if contour is None:
-            return None, None
+            return None
 
         x, y, width, height = cv2.boundingRect(contour)
 
@@ -202,23 +201,41 @@ class Rpicam:
         # print('height', height)
         # print('width', width)
 
-        ratio = width/height if height else 0
+        if height:
+            ratio = width/height
+        else:
+            ratio = 0
+
         if ratio == 0:
             return None
-        print('true aspect ratio', ratio)
 
-        if ratio <= LARGE_BLOCK_RATIO:
-            block_type = "modified"
-            print("Block is tall")
-        elif ratio >= SMALL_BLOCK_RATIO:
-            block_type = "modified"
-            print("Block is fun-sized")
-        elif LARGE_BLOCK_RATIO < ratio <= NORMAL_BLOCK_RATIO:
-            block_type = "vague"
+        # print('true aspect ratio', ratio)
+
+        dist = 10**5 / (1.0021*bottom_y - 33.566)
+        k = height * dist
+        print(f'pixel_height: {height}, dist: {dist}, k: {k}')
+        if k > 80000: # Tall 
+            block_type = 'modified'
+            # print("Block is tall")
+        elif k < 40000:
+            block_type = 'modified'
+            # print('Block is short')
         else:
-            block_type = "orig"
+            block_type = 'orig'
+            # print('normal block')
+    
+        # if ratio <= LARGE_BLOCK_RATIO:
+        #     block_type = "modified"
+        #     print("Block is tall")
+        # elif ratio >= SMALL_BLOCK_RATIO:
+        #     block_type = "modified"
+        #     print("Block is fun-sized")
+        # elif LARGE_BLOCK_RATIO < ratio <= NORMAL_BLOCK_RATIO:
+        #     block_type = "vague"
+        # else:
+        #     block_type = "orig"
 
-        return block_type, height
+        return block_type
 
 # Debugging
 # rpicam = Rpicam()

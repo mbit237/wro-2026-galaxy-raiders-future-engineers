@@ -11,7 +11,7 @@ MIN_CONTOUR_AREA = 500
 def create_hsv_trackbars():
     cv2.namedWindow(HSV_WINDOW)
     defaults = {
-        "Green": (44, 75, 84, 255, 41, 255),
+        "Green": (44, 75, 50, 255, 41, 255),
         "Red": (112, 128, 90, 255, 93, 255),
     }
     for colour, values in defaults.items():
@@ -67,10 +67,10 @@ def read_ratio_controls():
 def prepare_frame(frame):
     if frame is None:
         return None
-    frame = frame[60:-1, 0:-1]
+    # frame = frame[60:-1, 0:-1]
     if len(frame.shape) == 3 and frame.shape[2] == 4:
         frame = cv2.cvtColor(frame, cv2.COLOR_BGRA2BGR)
-    return cv2.GaussianBlur(frame, (5, 5), 0)
+    return cv2.GaussianBlur(frame, (7, 7), 0)
 
 
 def make_colour_mask(hsv_frame, colour):
@@ -193,6 +193,7 @@ def calibration_loop():
                 bottom_y = y + height
                 bottom_slice_height = 20 
                 bottom_slice = green_mask[bottom_y-bottom_slice_height:bottom_y, x:x+width]
+
                 # print(len(bottom_slice[0]))
                 bottom_contour = find_largest_contour(bottom_slice, -1)
                 b_x, b_y, b_width, b_height = cv2.boundingRect(bottom_contour)
@@ -214,13 +215,23 @@ def calibration_loop():
                 print(r_x, r_y, r_width, r_height)
                 
                 height = 0 
-                if l_y > r_y:
-                    print('left')
-                    height = l_height 
+                if l_y + l_height > r_y + r_height:
+                    # print('left')
+                    height = l_height
                 else:
-                    print('right')
+                    # print('right')
                     height = r_height
-                print('height', height)
+                # print('height', height)
+            
+                dist = 10**5 / (1.0021*bottom_y - 33.566)
+                k = height * dist
+                print(f'pixel_height: {height}, dist: {dist}, k: {k}')
+                if k > 75000: # Tall 
+                    print("Block is tall")
+                elif k < 40000:
+                    print('Block is short')
+                else:
+                    print('normal block')
 
                 print('true aspect ratio', b_width/height if height else 0.0)
     

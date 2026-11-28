@@ -13,7 +13,7 @@ from paths import open_first_path, cw_open_outer_paths, ccw_open_outer_paths, cw
 
 USE_TELEMETRY = False
 SPEED = 250 
-PATHS_LIMIT = 8
+PATHS_LIMIT = 24 # 8 per round
 SEGMENT_DIVIDER = 1700
 STOPPING_TOP_POS = 1800
 STOPPING_BOTTOM_POS = 1300

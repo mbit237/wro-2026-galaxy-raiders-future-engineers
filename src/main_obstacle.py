@@ -17,8 +17,9 @@ from obstacles import cw_obstacle_positions, ccw_obstacle_positions
 
 USE_TELEMETRY = False
 SPEED = 250 
-PATHS_LIMIT = 16  # full run is 48, 16 per round
+# PATHS_LIMIT = 16  # full run is 48, 16 per round
 # PATHS_LIMIT = 48  # to test parking
+PATHS_LIMIT = 0 
 MODE = "obstacle"
 
 def sleep_with_update(dur, debug=False):
@@ -53,6 +54,35 @@ def parking_cw():
 
     prev_time = time.time()
     parking_start_pos_reached = False
+
+    while pose[1] < fwd_stop_y: 
+        sensor_readings = sensors.read(devices)
+        odometry_pose = odometry.estimate_pose(pose, sensor_readings)
+        localised_pose = localisation.localise(odometry_pose, sensor_readings, MODE)
+        if localised_pose: 
+            pose = complementary_filter.merge(odometry_pose, localised_pose)
+            print("localised pose: ", odometry_pose, localised_pose, pose)
+        else:
+            pose = odometry_pose
+        nav.drive_path(parking_path, pose, 175)
+        if (time.time() - prev_time) > 0.5:
+            print(pose)
+            prev_time = time.time()
+
+    while pose[1] > rear_stop_y: 
+        sensor_readings = sensors.read(devices)
+        odometry_pose = odometry.estimate_pose(pose, sensor_readings)
+        localised_pose = localisation.localise(odometry_pose, sensor_readings, MODE)
+        if localised_pose: 
+            pose = complementary_filter.merge(odometry_pose, localised_pose)
+            print("localised pose: ", odometry_pose, localised_pose, pose)
+        else:
+            pose = odometry_pose
+
+        nav.drive_path_back(parking_path, pose, 200)
+        if (time.time() - prev_time) > 0.5:
+            print(pose)
+            prev_time = time.time()
 
     while True:
 
@@ -224,7 +254,7 @@ def parking_cw():
         sleep_with_update(0.3)
         devices["drive"].drive(75)
 
-        forward_stop_y = 1170
+        forward_stop_y = 1160
         while pose[1] < forward_stop_y: 
             sensor_readings = sensors.read(devices)
             odometry_pose = odometry.estimate_pose(pose, sensor_readings)
@@ -579,12 +609,12 @@ if pose[0] < 1500:
         dir_to_obstacle = dir_to_point(pose, obstacle_positions[-1])
         devices["camera_servo"].set_dir(dir_to_obstacle)
 
-        if nav.drive_path(starting_paths[0], pose, 200, debug=False):
+        if nav.drive_path(starting_paths[0], pose, 100, debug=False):
             break
     print('exit 1')
 
     # # get out of parking: back
-    stop_time = time.time() + 0.10
+    stop_time = time.time() + 0.20
     while True:
         sensor_readings = sensors.read(devices)
         odometry_pose = odometry.estimate_pose(pose, sensor_readings)
@@ -599,7 +629,7 @@ if pose[0] < 1500:
         devices["camera_servo"].set_dir(dir_to_obstacle)
 
         # print(pose)
-        nav.drive_path_back(starting_paths[1], pose, 200, debug=False)
+        nav.drive_path_back(starting_paths[1], pose, 100, debug=False)
         if time.time() > stop_time:
             break
     print('exit 2')
@@ -620,11 +650,11 @@ if pose[0] < 1500:
         devices["camera_servo"].set_dir(dir_to_obstacle)
 
         # print(pose)
-        if nav.drive_path(starting_paths[0], pose, 200, debug=False):
+        if nav.drive_path(starting_paths[0], pose, 100, debug=False):
             break
     print('exit 3')
 
-    stop_time = time.time() + 0.35
+    stop_time = time.time() + 0.7
     while True:
         sensor_readings = sensors.read(devices)
         odometry_pose = odometry.estimate_pose(pose, sensor_readings)
@@ -639,7 +669,7 @@ if pose[0] < 1500:
         devices["camera_servo"].set_dir(dir_to_obstacle)
 
     #    print(pose)
-        nav.drive_path_back(starting_paths[1], pose, 200, debug=False)
+        nav.drive_path_back(starting_paths[1], pose, 100, debug=False)
         if time.time() > stop_time:
             break
     print('exit 4')
@@ -659,13 +689,11 @@ if pose[0] < 1500:
         devices["camera_servo"].set_dir(dir_to_obstacle)
 
     #    print(pose)
-        if nav.drive_path(starting_paths[2], pose, 200, debug=False):
+        if nav.drive_path(starting_paths[2], pose, 150, debug=False):
             break
     print('exit 5')
 
-
-
-    color = cam.detect_blob()
+    color, block_type = cam.detect_blob()
     print(color)
     if color == "r":
         print("red")
@@ -774,8 +802,8 @@ elif pose[0] > 1500:
             break
     print('exit 5')
 
-    color = cam.detect_blob()
-    print(color)
+    color, block_type = cam.detect_blob()
+    print(color)    
     if color == "r":
         print("red")
         starting_paths = outer_starting_paths
@@ -831,7 +859,7 @@ while True:
     prev_obstacle_position = obstacle_positions[(path_idx-1) % len(obstacle_positions)]
     dir_to_obstacle = dir_to_point(pose, obstacle_position)
     devices["camera_servo"].set_dir(dir_to_obstacle)
-    color, block_type, height = cam.detect_blob() # always have updated image
+    color, block_type = cam.detect_blob() # always have updated image
     # infinite impulse response filter (running average) or finite impulse response filter (recent average)
     if block_type == "modified":
         if color == "g":
@@ -846,18 +874,18 @@ while True:
         print('color', color)
 
     if path_changed and path_idx % 4 != 3:
-        if block_type == "vague" and height is not None:
-            print("height of block in px: ", height)
-            dist = dist_to_point(pose, prev_obstacle_position)
-            print("obstacle pos: ", obstacle_position)
-            print("dist from pose to point: ", dist)
-            k = height * dist
-            if k > 84000: # Tall 
-                print("Block is tall", k)
-                if color == "g":
-                    color = "r"
-                elif color == "r":
-                    color = "g"
+        # if block_type == "vague" and height is not None:
+        #     print("height of block in px: ", height)
+        #     dist = dist_to_point(pose, prev_obstacle_position)
+        #     print("obstacle pos: ", obstacle_position)
+        #     print("dist from pose to point: ", dist)
+        #     k = height * dist
+        #     if k > 84000: # Tall 
+        #         print("Block is tall", k)
+        #         if color == "g":
+        #             color = "r"
+        #         elif color == "r":
+        #             color = "g"
 
 
         if color == "r":
@@ -875,10 +903,10 @@ print(pose)
 
 # --- Parking Procedure --- #
 
-# if park_func == "cw":
-#     parking_cw()
-# else:
-#     parking_ccw()
+if park_func == "cw":
+    parking_cw()
+else:
+    parking_ccw()
 
 nav.stop()
 
