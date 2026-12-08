@@ -2,14 +2,36 @@ import cv2
 from picamera2 import Picamera2
 import numpy as np
 
+# Pre IF 
 # Green thresholds
-G_MIN_H = 44
+# G_MIN_H = 44
+# G_MAX_H = 75
+
+# G_MIN_S = 50
+# G_MAX_S = 255
+
+# G_MIN_V = 41
+# G_MAX_V = 255
+
+# # Red thresholds
+# R_MIN_H = 112
+# R_MAX_H = 128
+
+# R_MIN_S = 90
+# R_MAX_S = 255
+
+# R_MIN_V = 93
+# R_MAX_V = 255
+
+# IF Ver 1
+# Green thresholds
+G_MIN_H = 30
 G_MAX_H = 75
 
-G_MIN_S = 50
+G_MIN_S = 40
 G_MAX_S = 255
 
-G_MIN_V = 41
+G_MIN_V = 50
 G_MAX_V = 255
 
 # Red thresholds
@@ -21,6 +43,7 @@ R_MAX_S = 255
 
 R_MIN_V = 93
 R_MAX_V = 255
+
 
 params = cv2.SimpleBlobDetector_Params()
 params.filterByColor = True
@@ -188,16 +211,18 @@ class Rpicam:
         # cv2.imshow("Right slice", right_slice)
         # cv2.imshow("Left slice", left_slice)
 
-        # print("left_slice: ", l_x, l_y, l_width, l_height)
-        # print("right_slice: ", r_x, r_y, r_width, r_height)
+        print("left_slice: ", l_y, l_height)
+        print("right_slice: ", r_y, r_height)
 
         height = 0
-        if l_y + l_height > r_y + r_height:
-            # print('left')
+        # if l_y + l_height > r_y + r_height:
+        if l_y > r_y:
+            print('left slice chosen')
             height = l_height
         else:
-            # print('right')
+            print('right slice chosen')
             height = r_height
+        
         # print('height', height)
         # print('width', width)
 
@@ -214,7 +239,7 @@ class Rpicam:
         dist = 10**5 / (1.0021*bottom_y - 33.566)
         k = height * dist
         print(f'pixel_height: {height}, dist: {dist}, k: {k}')
-        if k > 80000: # Tall 
+        if k > 83000: # Tall -- originally 80,000
             block_type = 'modified'
             # print("Block is tall")
         elif k < 40000:

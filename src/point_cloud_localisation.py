@@ -41,11 +41,11 @@ obstacle_walls = [
 
     # parking walls - cw 
     [[0, 1000], [200, 1000]], 
-    [[0, 1277], [200, 1277]], # length robot - 18.5cm x 1.5 = 27.75
+    [[0, 1270], [200, 1270]], # length robot - 18cm x 1.5 = 27cm
 
     # parking walls - ccw
     [[2800, 2000], [3000, 2000]],
-    [[2800, 1723], [3000, 1723]]
+    [[2800, 1730], [3000, 1730]]
 ]
 
 def augment_wall(wall):

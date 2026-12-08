@@ -18,8 +18,8 @@ from obstacles import cw_obstacle_positions, ccw_obstacle_positions
 USE_TELEMETRY = False
 SPEED = 250 
 # PATHS_LIMIT = 16  # full run is 48, 16 per round
-# PATHS_LIMIT = 48  # to test parking
-PATHS_LIMIT = 0 
+PATHS_LIMIT = 48  # to test parking
+# PATHS_LIMIT = 0
 MODE = "obstacle"
 
 def sleep_with_update(dur, debug=False):

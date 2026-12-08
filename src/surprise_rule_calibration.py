@@ -11,7 +11,7 @@ MIN_CONTOUR_AREA = 500
 def create_hsv_trackbars():
     cv2.namedWindow(HSV_WINDOW)
     defaults = {
-        "Green": (44, 75, 50, 255, 41, 255),
+        "Green": (30, 75, 40, 255, 50, 255),
         "Red": (112, 128, 90, 255, 93, 255),
     }
     for colour, values in defaults.items():
@@ -215,7 +215,8 @@ def calibration_loop():
                 print(r_x, r_y, r_width, r_height)
                 
                 height = 0 
-                if l_y + l_height > r_y + r_height:
+                # if l_y + l_height > r_y + r_height:
+                if l_y > r_y: # y coord is lower
                     # print('left')
                     height = l_height
                 else:
