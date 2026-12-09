@@ -512,7 +512,7 @@ nav = navigation.Navigation(devices)
 cam = rpicam.Rpicam()
         
 if USE_TELEMETRY:
-    telemetry_client.connect()
+    telemetry_client.connect()      
 
 devices['led'].all_off()
 time.sleep(1)
@@ -609,12 +609,12 @@ if pose[0] < 1500:
         dir_to_obstacle = dir_to_point(pose, obstacle_positions[-1])
         devices["camera_servo"].set_dir(dir_to_obstacle)
 
-        if nav.drive_path(starting_paths[0], pose, 100, debug=False):
+        if nav.drive_path(starting_paths[0], pose, 75, debug=False):
             break
     print('exit 1')
 
     # # get out of parking: back
-    stop_time = time.time() + 0.20
+    stop_time = time.time() + 0.18
     while True:
         sensor_readings = sensors.read(devices)
         odometry_pose = odometry.estimate_pose(pose, sensor_readings)
@@ -629,7 +629,7 @@ if pose[0] < 1500:
         devices["camera_servo"].set_dir(dir_to_obstacle)
 
         # print(pose)
-        nav.drive_path_back(starting_paths[1], pose, 100, debug=False)
+        nav.drive_path_back(starting_paths[1], pose, 75, debug=False)
         if time.time() > stop_time:
             break
     print('exit 2')
@@ -650,7 +650,7 @@ if pose[0] < 1500:
         devices["camera_servo"].set_dir(dir_to_obstacle)
 
         # print(pose)
-        if nav.drive_path(starting_paths[0], pose, 100, debug=False):
+        if nav.drive_path(starting_paths[0], pose, 75, debug=False):
             break
     print('exit 3')
 
@@ -718,12 +718,12 @@ elif pose[0] > 1500:
         dir_to_obstacle = dir_to_point(pose, obstacle_positions[-1])
         devices["camera_servo"].set_dir(dir_to_obstacle)
 
-        if nav.drive_path(starting_paths[0], pose, 100, debug=False):
+        if nav.drive_path(starting_paths[0], pose, 75, debug=False):
             break
     print('exit 1')
 
     # # get out of parking: back
-    stop_time = time.time() + 0.30
+    stop_time = time.time() + 0.5
     while True:
         sensor_readings = sensors.read(devices)
         odometry_pose = odometry.estimate_pose(pose, sensor_readings)
@@ -738,7 +738,7 @@ elif pose[0] > 1500:
         devices["camera_servo"].set_dir(dir_to_obstacle)
 
     #    print(pose)
-        nav.drive_path_back(starting_paths[1], pose, 100, debug=False)
+        nav.drive_path_back(starting_paths[1], pose, 75, debug=False)
         if time.time() > stop_time:
             break
     print('exit 2')
@@ -759,7 +759,7 @@ elif pose[0] > 1500:
         devices["camera_servo"].set_dir(dir_to_obstacle)
 
     #    print(pose)
-        if nav.drive_path(starting_paths[0], pose, 100, debug=False):
+        if nav.drive_path(starting_paths[0], pose, 75, debug=False):
             break
     print('exit 3')
 
